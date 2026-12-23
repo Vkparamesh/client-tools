@@ -52,6 +52,27 @@ const ROUTES = [
       'Crop JPG, PNG, and WebP images directly in your browser using custom pixel coordinates or aspect ratio presets.',
   },
   {
+    path: '/compress-image-to-50kb',
+    priority: '0.9',
+    title: 'Compress Image to 50KB, 20KB or 100KB Online Free | PixLocal',
+    description:
+      'Reduce JPG, PNG, or WebP image file size to an exact KB target (20KB, 50KB, 100KB, 200KB) locally in your browser for exam and job portals.',
+  },
+  {
+    path: '/passport-photo-resizer',
+    priority: '0.9',
+    title: 'Free Passport & Exam Photo Resizer (India, US, UK, SSC/UPSC) | PixLocal',
+    description:
+      'Resize photos to official passport, visa, and exam portal dimensions (India 35x45mm, US 2x2 inch, SSC/UPSC) with optional KB limit in your browser.',
+  },
+  {
+    path: '/social-media-image-resizer',
+    priority: '0.9',
+    title: 'Free Social Media Image Resizer — YouTube, Instagram & LinkedIn | PixLocal',
+    description:
+      'Resize images for YouTube thumbnails (1280x720), Instagram posts (1080x1080), Stories (1080x1920), and LinkedIn banners locally in your browser.',
+  },
+  {
     path: '/about',
     priority: '0.5',
     title: 'About Us | PixLocal',

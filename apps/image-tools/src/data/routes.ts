@@ -124,6 +124,69 @@ export const TOOL_ROUTES: RouteMeta[] = [
       },
     ],
   },
+  {
+    path: '/compress-image-to-50kb',
+    shortName: 'Compress to KB',
+    toolName: 'Exact KB Image Compressor',
+    title: 'Compress Image to 50KB, 20KB or 100KB Online Free | PixLocal',
+    description:
+      'Reduce JPG, PNG, or WebP image file size to an exact KB target (20KB, 50KB, 100KB, 200KB) locally in your browser for exam and job portals.',
+    summary: 'Hit exact file-size limits like 20KB, 50KB, or 100KB for online forms and portals.',
+    faqs: [
+      {
+        question: 'How does exact KB compression work?',
+        answer:
+          'PixLocal runs a fast binary search over encoding quality (and gentle downscaling if needed) inside your browser until the output fits under your target KB.',
+      },
+      {
+        question: 'Are my application photos uploaded?',
+        answer:
+          'No. Everything is processed locally on your device with zero server uploads.',
+      },
+    ],
+  },
+  {
+    path: '/passport-photo-resizer',
+    shortName: 'Passport Resizer',
+    toolName: 'Passport & Exam Photo Resizer',
+    title: 'Free Passport & Exam Photo Resizer (India, US, UK, SSC/UPSC) | PixLocal',
+    description:
+      'Resize photos to official passport, visa, and exam portal dimensions (India 35x45mm, US 2x2 inch, SSC/UPSC) with optional KB limit in your browser.',
+    summary: 'Resize photos to official passport, visa, and exam portal sizes with optional KB caps.',
+    faqs: [
+      {
+        question: 'Which passport and exam sizes are included?',
+        answer:
+          'Presets include India Passport/Visa (413x531 px), US 2x2 inch (600x600 px), UK/Schengen (413x531 px), and SSC/UPSC Exam Photo (200x230 px).',
+      },
+      {
+        question: 'Can I also limit the output file size in KB?',
+        answer:
+          'Yes. You can enable an optional max KB target so your resized passport photo meets both pixel and file-size portal rules.',
+      },
+    ],
+  },
+  {
+    path: '/social-media-image-resizer',
+    shortName: 'Social Resizer',
+    toolName: 'Social Media Image Resizer',
+    title: 'Free Social Media Image Resizer — YouTube, Instagram & LinkedIn | PixLocal',
+    description:
+      'Resize images for YouTube thumbnails (1280x720), Instagram posts (1080x1080), Stories (1080x1920), and LinkedIn banners locally in your browser.',
+    summary: 'One-click presets for YouTube thumbnails, Instagram posts/stories, and LinkedIn banners.',
+    faqs: [
+      {
+        question: 'What social media presets are supported?',
+        answer:
+          'YouTube Thumbnail (1280x720), Instagram Post (1080x1080), Instagram Portrait (1080x1350), Instagram Story/Reel (1080x1920), and LinkedIn Banner (1584x396).',
+      },
+      {
+        question: 'Does it add watermarks?',
+        answer:
+          'Never. All exports are clean, watermark-free, and processed locally.',
+      },
+    ],
+  },
 ];
 
 export const STATIC_ROUTES: RouteMeta[] = [

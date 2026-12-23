@@ -99,6 +99,17 @@ async function renderBitmapToBlob(
   };
 }
 
+function inferLossyFormat(
+  inputMimeType: string,
+  outputFormat?: OutputImageFormat
+): OutputImageFormat {
+  if (outputFormat) return outputFormat;
+  if (inputMimeType === 'image/png' || inputMimeType === 'image/webp') {
+    return 'image/webp'; // PNG is lossless in canvas.toBlob; WebP gives real lossy compression
+  }
+  return 'image/jpeg';
+}
+
 /**
  * Compresses an image in the browser with configurable quality and optional format override.
  */
@@ -108,13 +119,7 @@ export async function compressImage(
 ): Promise<ProcessedImageResult> {
   const bitmap = await decodeImage(file);
   try {
-    const inferredFormat: OutputImageFormat =
-      options.outputFormat ??
-      (file.type === 'image/png'
-        ? 'image/webp' // PNG is lossless in canvas.toBlob; WebP gives real lossy compression
-        : file.type === 'image/webp'
-          ? 'image/webp'
-          : 'image/jpeg');
+    const inferredFormat = inferLossyFormat(file.type, options.outputFormat);
 
     return await renderBitmapToBlob(bitmap, {
       targetWidth: bitmap.width,
@@ -123,6 +128,104 @@ export async function compressImage(
       quality: options.quality,
       backgroundColor: inferredFormat === 'image/jpeg' ? '#ffffff' : undefined,
     });
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Compresses an image to fit within a target byte budget using binary search over
+ * Canvas quality, with a gentle downscaling fallback if quality alone is insufficient.
+ */
+export async function compressImageToTargetBytes(
+  file: File,
+  targetBytes: number,
+  options?: { outputFormat?: OutputImageFormat; maxIterations?: number }
+): Promise<ProcessedImageResult> {
+  if (!Number.isFinite(targetBytes) || targetBytes <= 0) {
+    throw new Error('Target size must be a positive number of bytes.');
+  }
+
+  const maxIterations = Math.max(1, Math.min(20, Math.round(options?.maxIterations ?? 8)));
+  const inferredFormat = inferLossyFormat(file.type, options?.outputFormat);
+  const backgroundColor = inferredFormat === 'image/jpeg' ? '#ffffff' : undefined;
+
+  const bitmap = await decodeImage(file);
+  try {
+    const initial = await renderBitmapToBlob(bitmap, {
+      targetWidth: bitmap.width,
+      targetHeight: bitmap.height,
+      mimeType: inferredFormat,
+      quality: 0.92,
+      backgroundColor,
+    });
+
+    if (initial.blob.size <= targetBytes) {
+      return initial;
+    }
+
+    let low = 0.05;
+    let high = 0.92;
+    let bestUnderTarget: ProcessedImageResult | null = null;
+    let smallestAttempt: ProcessedImageResult = initial;
+
+    for (let i = 0; i < maxIterations; i++) {
+      const mid = (low + high) / 2;
+      const candidate = await renderBitmapToBlob(bitmap, {
+        targetWidth: bitmap.width,
+        targetHeight: bitmap.height,
+        mimeType: inferredFormat,
+        quality: mid,
+        backgroundColor,
+      });
+
+      if (candidate.blob.size < smallestAttempt.blob.size) {
+        smallestAttempt = candidate;
+      }
+
+      if (candidate.blob.size <= targetBytes) {
+        bestUnderTarget = candidate;
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+
+    if (bestUnderTarget) {
+      return bestUnderTarget;
+    }
+
+    // Gentle downscaling fallback when quality reduction alone cannot reach targetBytes
+    let scale = 0.85;
+    const maxDownscaleSteps = 12;
+    for (let step = 0; step < maxDownscaleSteps; step++) {
+      const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+      const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+      const candidate = await renderBitmapToBlob(bitmap, {
+        targetWidth,
+        targetHeight,
+        mimeType: inferredFormat,
+        quality: 0.5,
+        backgroundColor,
+      });
+
+      if (candidate.blob.size < smallestAttempt.blob.size) {
+        smallestAttempt = candidate;
+      }
+
+      if (candidate.blob.size <= targetBytes) {
+        return candidate;
+      }
+
+      if (targetWidth === 1 && targetHeight === 1) {
+        break;
+      }
+
+      scale *= 0.85;
+    }
+
+    return smallestAttempt;
   } finally {
     bitmap.close();
   }
