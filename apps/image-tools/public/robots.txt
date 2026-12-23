@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pixlocal.pages.dev/sitemap.xml
+Sitemap: https://pixlocal-98k.pages.dev/sitemap.xml

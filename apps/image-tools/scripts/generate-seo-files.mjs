@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist');
 const templatePath = path.join(distDir, 'index.html');
 
-const SITE_URL = 'https://pixlocal.pages.dev';
+const SITE_URL = 'https://pixlocal-98k.pages.dev';
 
 const ROUTES = [
   {

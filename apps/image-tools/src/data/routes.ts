@@ -1,7 +1,7 @@
 import type { FaqItem } from '@client-tools/seo';
 
 export const SITE_NAME = 'PixLocal';
-export const SITE_URL = 'https://pixlocal.pages.dev';
+export const SITE_URL = 'https://pixlocal-98k.pages.dev';
 
 export interface RouteMeta {
   path: string;
